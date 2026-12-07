@@ -8,6 +8,7 @@ from wagtail.documents import urls as wagtaildocs_urls
 from wagtail.contrib.sitemaps.views import sitemap
 
 from search import views as search_views
+from calculators.views import embed as calculator_embed
 from core.views import legacy_or_page, robots_txt
 
 urlpatterns = [
@@ -15,6 +16,7 @@ urlpatterns = [
     path("admin/", include(wagtailadmin_urls)),
     path("documents/", include(wagtaildocs_urls)),
     path("search/", search_views.search, name="search"),
+    path("embed/<slug:slug>/", calculator_embed, name="calculator_embed"),
     
     # Dynamic SEO Endpoints
     path("sitemap.xml", sitemap, name="sitemap"),

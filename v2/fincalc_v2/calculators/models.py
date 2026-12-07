@@ -55,6 +55,11 @@ BUSINESS_TYPES = ['margin', 'break_even', 'cash_flow', 'gst']
 # India-specific tools show rupees; everything else shows dollars.
 INR_TYPES = ['gst', 'sip', 'fd']
 
+# Calculators other websites can embed (/embed/<slug>/)
+EMBEDDABLE_TYPES = ['credit_card', 'mortgage', 'loan']
+# iframe heights measured from each widget's content, plus a little room
+EMBED_HEIGHTS = {'loan': 800, 'credit_card': 890, 'mortgage': 1140}
+
 _DEFAULTS_PATH = Path(__file__).with_name('default_results.json')
 
 
@@ -164,6 +169,18 @@ class CalculatorPage(Page):
         context['health_types'] = HEALTH_TYPES
         context['currency'] = '₹' if self.calculator_type in INR_TYPES else '$'
         context['defaults'] = load_default_results().get(self.calculator_type, {})
+        if self.calculator_type in EMBEDDABLE_TYPES:
+            from django.urls import reverse
+            from django.utils.html import escape
+            root = self.get_site().root_url
+            embed_url = root + reverse('calculator_embed', args=[self.slug])
+            page_url = self.get_full_url(request)
+            context['embed_url'] = embed_url
+            context['embed_code'] = (
+                f'<iframe src="{embed_url}" title="{escape(self.title)} by FinanceToolsLab.com" '
+                f'width="100%" height="{EMBED_HEIGHTS[self.calculator_type]}" style="border:0;max-width:520px;" loading="lazy"></iframe>\n'
+                f'<p style="font-size:12px;">Calculator by <a href="{page_url}">FinanceToolsLab.com</a></p>'
+            )
         
         # Related tools in the same category
         context['related_calculators'] = (

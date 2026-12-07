@@ -1,0 +1,30 @@
+{% load static wagtailcore_tags %}<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title }} - FinanceToolsLab.com</title>
+  {# Widget copy of the calculator page: keep it out of search results #}
+  <meta name="robots" content="noindex, follow">
+  <link rel="canonical" href="{{ page_url }}">
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+  <style>
+    body { margin: 0; background: var(--bg-page, #f8fafc); }
+    .embed-wrap { padding: 12px; max-width: 520px; margin: 0 auto; }
+    .embed-wrap .calc-3col-grid { grid-template-columns: 1fr !important; margin-bottom: 0.75rem; }
+    .embed-wrap .calc-right-col { display: none; }
+    .embed-foot { font-size: 12px; line-height: 1.5; color: var(--text-muted, #64748b); }
+    .embed-foot a { color: var(--indigo-600, #4f46e5); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <main class="embed-wrap">
+    {% include "calculators/includes/workspace.html" %}
+    <p class="embed-foot">
+      {% if page.calculator_type in health_types %}Estimate only, not medical advice.{% else %}Estimate only, not financial advice.{% endif %}
+      <a href="{{ page_url }}" target="_blank" rel="noopener">{{ page.title }} by FinanceToolsLab.com</a>
+    </p>
+  </main>
+  <script src="{% static 'js/calculator-engine.js' %}"></script>
+</body>
+</html>
