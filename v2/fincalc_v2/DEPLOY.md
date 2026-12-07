@@ -18,6 +18,8 @@ Your content (database, uploads, secret key) lives in `~/fincalc_data`,
 
    Click **Create**. cPanel writes the Passenger block into `public_html/.htaccess`.
    Do not replace that file with anything else.
+   cPanel may also overwrite `passenger_wsgi.py` with its own template; step 5
+   (`setup_site.py`) detects that and restores the correct file.
 3. **Environment variables** (same page), then **Save**:
    - `ADMIN_PASSWORD`: a new password (12+ characters) for the `admin` login.
      Remove it after the first setup.
