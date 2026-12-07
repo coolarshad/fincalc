@@ -24,5 +24,7 @@ __pycache__/
 *$py.class
 *.sqlite3
 media/
+# collectstatic output for the Django app (source assets live in fincalc_v2/static/)
+/v2/fincalc_v2/static/
 *.egg-info/
 .pytest_cache/

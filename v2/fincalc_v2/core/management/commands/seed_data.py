@@ -17,8 +17,14 @@ class Command(BaseCommand):
         # 1. Create or update admin superuser
         User = get_user_model()
         if not User.objects.filter(username="admin").exists():
-            User.objects.create_superuser("admin", "admin@fincalc.org", "admin123")
-            self.stdout.write(self.style.SUCCESS("Created admin user: admin / admin123"))
+            # Password comes from the ADMIN_PASSWORD environment variable; without it
+            # the account is created with no usable password (set one later).
+            import os
+            password = os.environ.get("ADMIN_PASSWORD") or None
+            User.objects.create_superuser("admin", "admin@fincalc.org", password)
+            self.stdout.write(self.style.SUCCESS(
+                "Created admin user 'admin'" + ("" if password else " (no password yet: set ADMIN_PASSWORD and run setup_site.py)")
+            ))
 
         # 2. Setup Site Settings
         site_settings = SiteSettings.load()
