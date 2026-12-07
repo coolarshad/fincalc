@@ -154,11 +154,11 @@ CALCULATORS = {
     },
     # -------------------------------------------------------------- INTEREST
     "interest-calculator": {
-        "seo_title": "Compound Interest Calculator: Daily, Monthly & Yearly",
-        "search_description": "Calculate compound interest on savings with daily, monthly, quarterly or yearly compounding. Includes the formula, an example and a simple interest table.",
-        "summary": "Calculate compound interest on savings and deposits over any period, with monthly, quarterly or annual compounding.",
-        "intro_question": "What is compound interest?",
-        "intro_answer": "<p>Compound interest is interest earned on both your original deposit and on interest already added to the account. Because the balance grows each period, the interest grows too. $10,000 at 6% compounded monthly becomes $13,488.50 after 5 years, compared with $13,000 under simple interest.</p>",
+        "seo_title": "Interest Calculator: Simple, Compound & Daily Interest Earned",
+        "search_description": "Calculate interest earned on savings with simple or compound interest, see interest per day, and compare daily to yearly compounding. Formulas and examples.",
+        "summary": "Calculate interest earned on savings and deposits: simple or compound interest, interest per day, and monthly contributions.",
+        "intro_question": "How do you calculate interest earned?",
+        "intro_answer": "<p>Simple interest is principal × annual rate × years, so $10,000 at 6% earns $600 a year, or about $1.64 a day. Compound interest also earns interest on past interest: compounded monthly, the same $10,000 earns $616.78 in the first year and grows to $13,488.50 after 5 years, versus $13,000 with simple interest.</p>",
         "formula": {
             "expression": "A = P × (1 + r/n)^(n × t) + PMT × [ ((1 + r/n)^(n × t) − 1) / ((1 + r/n)^(n/12) − 1) ]",
             "extra_vars": [
@@ -166,7 +166,7 @@ CALCULATORS = {
                 {"symbol": "PMT", "name": "Monthly Contribution", "description": "Amount added at the end of each month (0 in the example below)"},
             ],
             "explanation": "<p>The first term grows the starting balance; the second adds the future value of monthly contributions. The rate per period is r ÷ n and the number of periods is n × t. The more often interest compounds, the higher the ending balance, although the gain from moving monthly to daily compounding is small.</p>",
-            "notes": "Assumes a constant rate and no withdrawals. The calculator starts with a $100 monthly contribution; set it to 0 to reproduce the example.",
+            "notes": "Assumes a constant rate and no withdrawals. The calculator starts with a $100 monthly contribution; set it to 0 to reproduce the example. In Simple interest mode, interest is earned on deposits only: A = P + PMT × months + interest on each deposit for the time it is held.",
         },
         "table": {
             "title": "Simple vs Compound Interest ($10,000 at 6% for 5 years)",
@@ -181,6 +181,8 @@ CALCULATORS = {
         "faqs": [
             {"q": "How do I calculate simple interest?", "a": "<p>Simple interest = P × r × t. For $10,000 at 6% for 5 years: 10,000 × 0.06 × 5 = $3,000. Simple interest never earns interest on interest, so it is always lower than compound interest at the same rate.</p>"},
             {"q": "What does compounding frequency mean?", "a": "<p>It is how often earned interest is added to the balance: yearly (n = 1), quarterly (n = 4), monthly (n = 12) or daily (n = 365). More frequent compounding gives a slightly higher effective annual yield.</p>"},
+            {"q": "How do I calculate interest per day?", "a": "<p>Daily interest = balance × annual rate ÷ 365. On $10,000 at 6% that is 10,000 × 0.06 ÷ 365 = $1.64 a day. Choose Simple interest in the calculator to see this figure. Some banks divide by 360 instead, which gives slightly more.</p>"},
+            {"q": "How much interest will I earn in a year?", "a": "<p>With simple interest, multiply the balance by the annual rate: $10,000 at 6% earns $600. With monthly compounding the same deposit earns $616.78, because each month's interest starts earning interest too.</p>"},
             {"q": "What is the difference between APR and APY?", "a": "<p>APR is the stated annual rate without compounding. APY includes the effect of compounding. A 6% APR compounded monthly equals an APY of about 6.17%.</p>"},
         ],
         "sources": sources("investor_ci"),
@@ -220,13 +222,14 @@ CALCULATORS = {
     },
     # ----------------------------------------------------------- CREDIT CARD
     "credit-card-calculator": {
-        "seo_title": "Credit Card Payoff Calculator: Months & Interest to Debt-Free",
-        "search_description": "See how many months it takes to pay off a credit card and the total interest at a fixed monthly payment. Compare payment amounts side by side.",
-        "intro_question": "How long will it take to pay off my credit card?",
-        "intro_answer": "<p>It depends on your balance, APR and monthly payment. Each month interest is added at APR ÷ 12 and your payment is subtracted. A $5,000 balance at 21.99% APR takes 52 months to clear at $150 a month and costs about $2,796 in interest. Paying $200 a month cuts that to 34 months.</p>",
+        "seo_title": "Credit Card Interest Calculator: Monthly APR Charge & Payoff",
+        "search_description": "Work out this month's credit card interest from your APR and balance, or how long payoff takes at a fixed payment and the total interest you will pay.",
+        "summary": "Calculate this month's credit card interest from your APR, or how long it takes to pay off your balance and the total interest.",
+        "intro_question": "How is credit card interest calculated?",
+        "intro_answer": "<p>Most card issuers divide the APR by 365 to get a daily periodic rate, then apply it to your average daily balance for each day of the billing cycle. A $5,000 balance at 21.99% APR costs about $90.37 in a 30-day cycle. Paying $150 a month, it takes 52 months and about $2,796 in interest to clear.</p>",
         "formula": {
             "explanation": "<p>The formula gives the number of months N needed for a fixed payment PMT to clear balance B at monthly rate r. If the payment is not larger than the first month's interest (B × r), the balance never falls.</p>",
-            "notes": "Assumes no new purchases, no fees and a constant APR.",
+            "notes": "Assumes no new purchases, no fees and a constant APR. Payoff mode applies APR ÷ 12 each month; monthly-charge mode uses APR ÷ 365 per day.",
         },
         "example_patch": {
             "steps": [
@@ -247,6 +250,8 @@ CALCULATORS = {
             ],
         },
         "faqs": [
+            {"q": "How do I calculate monthly interest on a credit card?", "a": "<p>Monthly interest ≈ balance × (APR ÷ 365) × days in the billing cycle. For $5,000 at 21.99% over 30 days: 5,000 × 0.0006025 × 30 = $90.37. Choose \"This month's interest charge\" in the calculator. Your statement uses your average daily balance, so new purchases and payments change the result.</p>"},
+            {"q": "What is a daily periodic rate?", "a": "<p>It is your APR divided by the number of days in the year, usually 365. A 21.99% APR is a daily rate of about 0.06025%. Some issuers use 360 days, which makes the daily rate slightly higher.</p>"},
             {"q": "Why is paying only the minimum so expensive?", "a": "<p>Minimum payments are often around 1% to 3% of the balance plus interest, so most of each payment covers interest. Repayment can stretch over many years and cost far more than the original balance.</p>"},
             {"q": "Should I use the avalanche or snowball method?", "a": "<p>The avalanche method pays extra toward the highest-APR card first and saves the most interest. The snowball method clears the smallest balance first for quicker wins. Both work if you keep paying more than the minimum.</p>"},
             {"q": "Does a balance transfer help?", "a": "<p>A 0% balance transfer can cut interest, but transfer fees of 3% to 5% are common and the rate rises when the promotion ends. Run both scenarios here before you switch.</p>"},
@@ -483,16 +488,36 @@ CALCULATORS = {
     },
     # ------------------------------------------------------------- CASH FLOW
     "cash-flow-calculator": {
-        "seo_title": "Cash Flow Calculator: Monthly Net Cash for Businesses",
-        "search_description": "Calculate monthly net cash flow from cash receipts, operating expenses and debt payments, and project your cash. Includes the formula and an example.",
-        "intro_question": "What is net cash flow?",
-        "intro_answer": "<p>Net cash flow is the cash that comes into a business in a period minus the cash that goes out. If you collect $45,000 from customers and pay $28,000 in operating costs and $5,000 in loan repayments, net cash flow is +$12,000 for the month. Negative cash flow drains your reserves even if you are profitable on paper.</p>",
+        "seo_title": "Cash Flow Calculator: Net, Operating & Free Cash Flow",
+        "search_description": "Calculate net cash flow, or build a simple cash flow statement with operating, investing and financing cash flow and free cash flow. Formulas and examples.",
+        "summary": "Calculate net cash flow, or build a simple cash flow statement with operating, investing and financing cash flow and free cash flow.",
+        "intro_question": "How do you calculate cash flow?",
+        "intro_answer": "<p>Net cash flow is cash in minus cash out: $45,000 collected less $33,000 paid is +$12,000. For a cash flow statement, operating cash flow = net income + depreciation − increase in working capital. Free cash flow is operating cash flow minus capital expenditure: $63,000 − $15,000 = $48,000.</p>",
         "formula": {
             "explanation": "<p>Count cash only when it actually moves: customer payments received, not invoices sent; bills paid, not bills received. Loan principal repayments are cash outflows even though they are not expenses on the income statement.</p>",
-            "notes": "The quarterly table assumes a $25,000 opening cash reserve and repeats the same month. A simple direct-method view. It does not separate operating, investing and financing activities.",
+            "notes": "Net cash flow mode: the quarterly table assumes a $25,000 opening cash reserve and repeats the same month. Statement mode uses the indirect method for operating cash flow.",
+        },
+        "table": {
+            "title": "Cash Flow Statement Example (Indirect Method)",
+            "intro": "The same figures the calculator uses in Cash flow statement mode.",
+            "headers": ["Section", "Line Item", "Amount"],
+            "rows": [
+                ["Operating", "Net income", "$60,000"],
+                ["Operating", "Add: depreciation & amortization", "$8,000"],
+                ["Operating", "Less: increase in working capital", "−$5,000"],
+                ["Operating", "Operating cash flow", "$63,000"],
+                ["Investing", "Capital expenditure", "−$15,000"],
+                ["Financing", "Net financing (repayments, dividends)", "−$10,000"],
+                ["Total", "Net change in cash", "$38,000"],
+                ["Memo", "Free cash flow (operating cash flow − capex)", "$48,000"],
+            ],
+            "takeaway": "Free cash flow is the cash left after keeping the business running and investing in assets.",
         },
         "faqs": [
             {"q": "How does cash flow differ from net profit?", "a": "<p>Net profit follows accrual accounting. It counts sales when invoiced, even before customers pay, and deducts non-cash expenses such as depreciation. Cash flow only counts money that actually enters or leaves the bank, so the two can differ widely.</p>"},
+            {"q": "What is free cash flow?", "a": "<p>Free cash flow (FCF) = operating cash flow − capital expenditure. With $63,000 of operating cash flow and $15,000 spent on equipment, FCF is $48,000. It is the cash available to repay debt, pay owners or build reserves.</p>"},
+            {"q": "How do you calculate operating cash flow?", "a": "<p>Using the indirect method: net income + non-cash expenses such as depreciation − the increase in working capital (receivables plus inventory minus payables). $60,000 + $8,000 − $5,000 = $63,000.</p>"},
+            {"q": "What are the three sections of a cash flow statement?", "a": "<p>Operating activities (cash from running the business), investing activities (buying or selling assets such as equipment) and financing activities (borrowing, repaying loans, issuing shares and paying dividends). Together they explain the change in cash over the period.</p>"},
             {"q": "How can a profitable business run out of cash?", "a": "<p>If customers pay slowly, inventory ties up cash or large loan repayments fall due, cash can run out while the income statement still shows a profit.</p>"},
             {"q": "How much cash reserve should a small business keep?", "a": "<p>A common rule of thumb is three to six months of operating expenses, depending on how seasonal and predictable your income is.</p>"},
         ],

@@ -78,6 +78,23 @@ class CalculatorEngineTests(TestCase):
         self.assertContains(response, "FAQPage")
         self.assertContains(response, "BreadcrumbList")
 
+    def test_legacy_flat_url_redirects(self):
+        response = self.client.get(f"/{self.calc.slug}/")
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(response["Location"], self.calc.url)
+
+    def test_other_top_level_pages_still_served(self):
+        self.assertEqual(self.client.get(self.category.url).status_code, 200)
+
+    def test_www_and_http_redirect_to_canonical(self):
+        with self.settings(CANONICAL_HOST="financetoolslab.com", ALLOWED_HOSTS=["*"]):
+            r = self.client.get(self.calc.url, HTTP_HOST="www.financetoolslab.com")
+            self.assertEqual((r.status_code, r["Location"]), (301, f"https://financetoolslab.com{self.calc.url}"))
+            r = self.client.get(self.calc.url, HTTP_HOST="financetoolslab.com", HTTP_X_FORWARDED_PROTO="http")
+            self.assertEqual(r.status_code, 301)
+            r = self.client.get(self.calc.url, HTTP_HOST="financetoolslab.com", HTTP_X_FORWARDED_PROTO="https")
+            self.assertEqual(r.status_code, 200)
+
     def test_sitemap_renders_200(self):
         response = self.client.get("/sitemap.xml")
         self.assertEqual(response.status_code, 200)
@@ -125,6 +142,10 @@ class WorkedExampleTests(TestCase):
         ("gst", {"input-amount": 10000, "input-rate": 18}, {"res-primary": "₹11,800.00", "res-stat-2": "₹1,800.00"}),
         ("gst", {"input-amount": 11800, "input-rate": 18, "select-type": "inclusive"}, {"res-stat-1": "₹10,000.00", "res-stat-2": "₹1,800.00"}),
         ("break_even", {"input-fixed-costs": 15000, "input-unit-price": 50, "input-var-cost": 20}, {"res-primary": "500 Units", "res-stat-1": "$25,000.00"}),
+        ("interest", {"select-interest-type": "simple", "input-principal": 10000, "input-contrib": 0, "input-rate": 6, "input-years": 5}, {"res-primary": "$13,000.00", "res-stat-2": "$3,000.00", "res-stat-1": "$1.64"}),
+        ("interest", {"input-principal": 10000, "input-contrib": 0, "input-rate": 6, "input-years": 1, "select-freq": 12}, {"res-stat-2": "$616.78"}),
+        ("credit_card", {"select-cc-mode": "monthly", "input-balance": 5000, "input-apr": 21.99, "input-cycle-days": 30}, {"res-primary": "$90.37", "res-stat-2": "0.06025%", "res-stat-1": "$5,000.00"}),
+        ("cash_flow", {"select-cf-mode": "statement", "input-net-income": 60000, "input-da": 8000, "input-wc-change": 5000, "input-capex": 15000, "input-financing": -10000}, {"res-primary": "$48,000.00", "res-stat-2": "$63,000.00", "res-stat-3": "$38,000.00", "res-breakdown-interest": "−$15,000.00"}),
         ("cash_flow", {"input-inflows": 45000, "input-operating-exp": 28000, "input-debt-exp": 5000}, {"res-primary": "$12,000.00", "res-stat-2": "$33,000.00"}),
     ]
 

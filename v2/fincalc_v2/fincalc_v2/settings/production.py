@@ -33,6 +33,9 @@ CSRF_TRUSTED_ORIGINS = [
 
 WAGTAILADMIN_BASE_URL = 'https://financetoolslab.com'
 
+# Redirect www./alias domains (and proxied http) here; see core.middleware
+CANONICAL_HOST = os.getenv('CANONICAL_HOST', 'financetoolslab.com')
+
 try:
     from .local import *
 except ImportError:
