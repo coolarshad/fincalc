@@ -78,6 +78,31 @@ class CalculatorEngineTests(TestCase):
         self.assertContains(response, "FAQPage")
         self.assertContains(response, "BreadcrumbList")
 
+    def test_embed_is_frameable_noindexed_and_attributed(self):
+        r = self.client.get(f"/embed/{self.calc.slug}/")
+        self.assertEqual(r.status_code, 200)
+        self.assertNotIn("X-Frame-Options", r.headers)
+        self.assertEqual(r["X-Robots-Tag"], "noindex, follow")
+        self.assertContains(r, '<meta name="robots" content="noindex, follow">')
+        self.assertContains(r, 'data-calculator-type="loan"')
+        self.assertContains(r, "by FinanceToolsLab.com</a>")
+        self.assertNotContains(r, "site-header")
+
+    def test_full_page_still_not_frameable(self):
+        self.assertEqual(self.client.get(self.calc.url)["X-Frame-Options"], "DENY")
+
+    def test_page_offers_embed_code(self):
+        r = self.client.get(self.calc.url)
+        self.assertContains(r, 'id="embed-code"')
+        self.assertContains(r, f"/embed/{self.calc.slug}/")
+
+    def test_embed_404_for_unknown_or_non_embeddable(self):
+        self.assertEqual(self.client.get("/embed/no-such-calculator/").status_code, 404)
+        self.calc.calculator_type = "bmi"
+        self.calc.save_revision().publish()
+        self.assertEqual(self.client.get(f"/embed/{self.calc.slug}/").status_code, 404)
+        self.assertNotContains(self.client.get(self.calc.url), 'id="embed-code"')
+
     def test_legacy_flat_url_redirects(self):
         response = self.client.get(f"/{self.calc.slug}/")
         self.assertEqual(response.status_code, 301)
