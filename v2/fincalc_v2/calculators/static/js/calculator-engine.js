@@ -90,6 +90,32 @@
     `;
   };
 
+  // Mode support: swap result labels / table headers, show or hide fields
+  const ORIGINAL_LABELS = {};
+  const relabel = (map) => {
+    Object.keys(ORIGINAL_LABELS).forEach((id) => {
+      if (!(id in map)) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = ORIGINAL_LABELS[id];
+      }
+    });
+    Object.entries(map).forEach(([id, text]) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (!(id in ORIGINAL_LABELS)) ORIGINAL_LABELS[id] = el.textContent;
+      el.textContent = text;
+    });
+  };
+  const showFields = (ids, show) => ids.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = show ? '' : 'none';
+  });
+  const setText = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+  const formatSigned = (val) => (val < 0 ? '−' + formatCurrency(-val) : formatCurrency(val));
+
   const updateLiveLabel = (id, text) => {
     const el = document.getElementById(id);
     if (el) el.textContent = text;
@@ -500,6 +526,12 @@
       const rate = parseFloat(document.getElementById('input-rate')?.value) || 0;
       const years = parseFloat(document.getElementById('input-years')?.value) || 1;
       const freq = parseInt(document.getElementById('select-freq')?.value || '12');
+      const simple = (document.getElementById('select-interest-type')?.value || 'compound') === 'simple';
+      showFields(['field-freq-wrap'], !simple);
+      relabel(simple ? {
+        'lbl-stat-1': 'Interest per Day (on starting deposit)',
+        'lbl-breakdown-interest': 'Total Simple Interest',
+      } : {});
 
       updateLiveLabel('live-principal', '$' + Number(principal).toLocaleString());
       updateLiveLabel('live-contrib', '$' + Number(monthlyContribution).toLocaleString());
@@ -517,7 +549,10 @@
         let yrContrib = 0;
 
         for (let m = 1; m <= 12; m++) {
-          const mInterest = balance * (Math.pow(1 + r / freq, freq / 12) - 1);
+          // Simple interest accrues on deposits only; compound also on past interest
+          const mInterest = simple
+            ? totalContributed * (r / 12)
+            : balance * (Math.pow(1 + r / freq, freq / 12) - 1);
           balance = balance + mInterest + monthlyContribution;
           totalContributed += monthlyContribution;
 
@@ -536,7 +571,7 @@
       const totalInterest = Math.max(0, balance - totalContributed);
 
       document.getElementById('res-primary').textContent = formatCurrency(balance);
-      document.getElementById('res-stat-1').textContent = formatCurrency(principal);
+      document.getElementById('res-stat-1').textContent = simple ? formatCurrency(principal * r / 365) : formatCurrency(principal);
       document.getElementById('res-stat-2').textContent = formatCurrency(totalInterest);
       document.getElementById('res-stat-3').textContent = formatCurrency(totalContributed);
 
@@ -759,6 +794,59 @@
       const balance = parseFloat(document.getElementById('input-balance')?.value) || 0;
       const apr = parseFloat(document.getElementById('input-apr')?.value) || 0;
       const payment = parseFloat(document.getElementById('input-payment')?.value) || 0;
+      const monthlyMode = (document.getElementById('select-cc-mode')?.value || 'payoff') === 'monthly';
+
+      updateLiveLabel('live-balance', '$' + Number(balance).toLocaleString());
+      updateLiveLabel('live-apr', apr + '%');
+      updateLiveLabel('live-payment', '$' + Number(payment).toLocaleString());
+      showFields(['cc-payment-wrap'], !monthlyMode);
+      showFields(['cc-cycle-wrap'], monthlyMode);
+
+      if (monthlyMode) {
+        // Interest = balance x daily periodic rate (APR / 365) x days in the billing cycle
+        const days = parseFloat(document.getElementById('input-cycle-days')?.value) || 30;
+        updateLiveLabel('live-cycle-days', days + ' Days');
+        const dailyRate = apr / 100 / 365;
+        const charge = balance * dailyRate * days;
+
+        relabel({
+          'lbl-primary': 'Interest This Billing Cycle',
+          'lbl-stat-2': 'Daily Periodic Rate',
+          'lbl-stat-3': 'Monthly Rate (APR ÷ 12)',
+          'lbl-stat-1': 'Balance Carried',
+          'lbl-breakdown-interest': 'Interest per Day',
+          'lbl-breakdown-total': 'Balance After Interest',
+          'lbl-pct-principal': 'Balance Share',
+          'lbl-pct-interest': 'Interest as % of Balance',
+          'lbl-schedule': 'Interest by Billing Cycle Length',
+          'th-1': 'Period', 'th-2': 'Days', 'th-3': 'Interest Charge', 'th-4': 'Balance With Interest',
+        });
+        document.getElementById('res-primary').textContent = formatCurrency(charge);
+        document.getElementById('res-stat-1').textContent = formatCurrency(balance);
+        document.getElementById('res-stat-2').textContent = `${(dailyRate * 100).toFixed(5)}%`;
+        document.getElementById('res-stat-3').textContent = `${(apr / 12).toFixed(4)}%`;
+        setText('res-breakdown-interest', formatCurrency(balance * dailyRate));
+        setText('res-breakdown-total', formatCurrency(balance + charge));
+        setText('res-pct-principal', `${((balance / ((balance + charge) || 1)) * 100).toFixed(1)}%`);
+        setText('res-pct-interest', `${((charge / (balance || 1)) * 100).toFixed(2)}%`);
+        renderDonutChart('chart-container', [
+          { label: 'Balance', value: balance, color: '#4f46e5' },
+          { label: 'Interest this cycle', value: charge, color: '#f43f5e' }
+        ]);
+        const tableBody = document.getElementById('schedule-table-body');
+        if (tableBody) {
+          tableBody.innerHTML = [['28-day cycle', 28], ['30-day cycle', 30], ['31-day cycle', 31], ['Full year, balance unpaid', 365]]
+            .map(([name, d]) => `
+            <tr>
+              <td><strong>${name}</strong></td>
+              <td>${d}</td>
+              <td>${formatCurrency(balance * dailyRate * d)}</td>
+              <td><strong>${formatCurrency(balance + balance * dailyRate * d)}</strong></td>
+            </tr>`).join('');
+        }
+        return;
+      }
+      relabel({});
 
       const monthlyRate = apr / 100 / 12;
       let months = 0;
@@ -1177,6 +1265,65 @@
 
     // 16. Cash Flow Calculator
     cash_flow: function () {
+      const statement = (document.getElementById('select-cf-mode')?.value || 'simple') === 'statement';
+      showFields(['cf-simple-fields'], !statement);
+      showFields(['cf-statement-fields'], statement);
+
+      if (statement) {
+        // Indirect method: OCF = net income + D&A - increase in working capital
+        const val = (id) => parseFloat(document.getElementById(id)?.value) || 0;
+        const netIncome = val('input-net-income');
+        const da = val('input-da');
+        const wcChange = val('input-wc-change');
+        const capex = val('input-capex');
+        const financing = val('input-financing');
+        ['net-income', 'da', 'wc-change', 'capex', 'financing'].forEach((k) => updateLiveLabel('live-' + k, formatSigned(val('input-' + k)).replace('.00', '')));
+
+        const ocf = netIncome + da - wcChange;
+        const icf = -capex;
+        const fcf = ocf - capex;
+        const netChange = ocf + icf + financing;
+
+        relabel({
+          'lbl-primary': 'Free Cash Flow',
+          'lbl-stat-2': 'Operating Cash Flow',
+          'lbl-stat-3': 'Net Change in Cash',
+          'lbl-stat-1': 'Net Income',
+          'lbl-breakdown-interest': 'Investing Cash Flow',
+          'lbl-breakdown-total': 'Net Change in Cash',
+          'lbl-pct-principal': 'Cash Conversion (OCF ÷ Net Income)',
+          'lbl-pct-interest': 'Free Cash Flow Margin of OCF',
+          'lbl-schedule': 'Cash Flow Statement (Indirect Method)',
+          'th-1': 'Section', 'th-2': 'Line Item', 'th-3': 'Amount', 'th-4': 'Subtotal',
+        });
+        document.getElementById('res-primary').textContent = formatSigned(fcf);
+        document.getElementById('res-stat-1').textContent = formatSigned(netIncome);
+        document.getElementById('res-stat-2').textContent = formatSigned(ocf);
+        document.getElementById('res-stat-3').textContent = formatSigned(netChange);
+        setText('res-breakdown-interest', formatSigned(icf));
+        setText('res-breakdown-total', formatSigned(netChange));
+        setText('res-pct-principal', netIncome ? `${((ocf / netIncome) * 100).toFixed(1)}%` : '—');
+        setText('res-pct-interest', ocf ? `${((fcf / ocf) * 100).toFixed(1)}%` : '—');
+        renderDonutChart('chart-container', [
+          { label: 'Free Cash Flow', value: Math.max(0, fcf), color: '#10b981' },
+          { label: 'Capital Expenditure', value: capex, color: '#f59e0b' }
+        ]);
+        const tableBody = document.getElementById('schedule-table-body');
+        if (tableBody) {
+          const row = (s, item, amt, sub = '') => `
+            <tr><td><strong>${s}</strong></td><td>${item}</td><td>${formatSigned(amt)}</td><td><strong>${sub}</strong></td></tr>`;
+          tableBody.innerHTML =
+            row('Operating', 'Net income', netIncome) +
+            row('Operating', 'Add: depreciation & amortization', da) +
+            row('Operating', 'Less: increase in working capital', -wcChange, formatSigned(ocf)) +
+            row('Investing', 'Capital expenditure', -capex, formatSigned(icf)) +
+            row('Financing', 'Net financing cash flow', financing, formatSigned(financing)) +
+            row('Total', 'Net change in cash', netChange, formatSigned(netChange)) +
+            row('Memo', 'Free cash flow (OCF − capex)', fcf, formatSigned(fcf));
+        }
+        return;
+      }
+      relabel({});
       const inflows = parseFloat(document.getElementById('input-inflows')?.value) || 0;
       const operatingExp = parseFloat(document.getElementById('input-operating-exp')?.value) || 0;
       const debtExp = parseFloat(document.getElementById('input-debt-exp')?.value) || 0;

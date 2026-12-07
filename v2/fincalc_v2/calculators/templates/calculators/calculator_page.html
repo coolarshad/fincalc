@@ -154,6 +154,13 @@
         {# 3. INTEREST (Amber) #}
         {% elif page.calculator_type == 'interest' %}
           <div class="input-field-block calc-form-group">
+            <label for="select-interest-type" class="input-label-text" style="display:block; margin-bottom:0.5rem;">Interest Type</label>
+            <select id="select-interest-type" class="input-text-box">
+              <option value="compound" selected>Compound interest</option>
+              <option value="simple">Simple interest (no compounding)</option>
+            </select>
+          </div>
+          <div class="input-field-block calc-form-group">
             <div class="input-label-between">
               <label for="input-principal" class="input-label-text">Initial Deposit / Principal ($)</label>
               <span id="live-principal" class="input-live-val" style="color:var(--amber-600);">$10,000</span>
@@ -189,7 +196,7 @@
             <input type="range" class="custom-range-slider calc-range-slider" min="1" max="50" step="1" value="10">
           </div>
 
-          <div class="input-field-block calc-form-group">
+          <div class="input-field-block calc-form-group" id="field-freq-wrap">
             <label for="select-freq" class="input-label-text" style="display:block; margin-bottom:0.5rem;">Compounding Frequency</label>
             <select id="select-freq" class="input-text-box">
               <option value="12" selected>Monthly (12x/yr)</option>
@@ -327,6 +334,13 @@
         {# 7. CREDIT CARD (Rose) #}
         {% elif page.calculator_type == 'credit_card' %}
           <div class="input-field-block calc-form-group">
+            <label for="select-cc-mode" class="input-label-text" style="display:block; margin-bottom:0.5rem;">What do you want to know?</label>
+            <select id="select-cc-mode" class="input-text-box">
+              <option value="payoff" selected>How long to pay it off</option>
+              <option value="monthly">This month's interest charge</option>
+            </select>
+          </div>
+          <div class="input-field-block calc-form-group">
             <div class="input-label-between">
               <label for="input-balance" class="input-label-text">Credit Card Balance ($)</label>
               <span id="live-balance" class="input-live-val">$5,000</span>
@@ -344,13 +358,23 @@
             <input type="range" class="custom-range-slider calc-range-slider" min="1" max="36" step="0.1" value="19.99">
           </div>
 
-          <div class="input-field-block calc-form-group">
+          <div class="input-field-block calc-form-group" id="cc-payment-wrap">
             <div class="input-label-between">
               <label for="input-payment" class="input-label-text">Monthly Payment ($)</label>
               <span id="live-payment" class="input-live-val">$200</span>
             </div>
             <input type="number" id="input-payment" class="input-text-box" value="200" min="25" max="5000" step="25">
             <input type="range" class="custom-range-slider calc-range-slider" min="25" max="5000" step="25" value="200">
+          </div>
+
+        <div id="cc-cycle-wrap" style="display:none;">
+          <div class="input-field-block calc-form-group">
+            <div class="input-label-between">
+              <label for="input-cycle-days" class="input-label-text">Days in Billing Cycle</label>
+              <span id="live-cycle-days" class="input-live-val">30 Days</span>
+            </div>
+            <input type="number" id="input-cycle-days" class="input-text-box" value="30" min="1" max="31" step="1">
+          </div>
           </div>
 
         {# 8. SALARY #}
@@ -768,6 +792,14 @@
         {# 19. CASH FLOW #}
         {% elif page.calculator_type == 'cash_flow' %}
           <div class="input-field-block calc-form-group">
+            <label for="select-cf-mode" class="input-label-text" style="display:block; margin-bottom:0.5rem;">Calculation</label>
+            <select id="select-cf-mode" class="input-text-box">
+              <option value="simple" selected>Net cash flow (cash in − cash out)</option>
+              <option value="statement">Cash flow statement & free cash flow</option>
+            </select>
+          </div>
+          <div id="cf-simple-fields">
+          <div class="input-field-block calc-form-group">
             <div class="input-label-between">
               <label for="input-inflows" class="input-label-text">Total Cash Inflows ($/mo)</label>
               <span id="live-inflows" class="input-live-val">$45,000</span>
@@ -792,6 +824,46 @@
             </div>
             <input type="number" id="input-debt-exp" class="input-text-box" value="5000" min="0" max="200000" step="250">
             <input type="range" class="custom-range-slider calc-range-slider" min="0" max="200000" step="250" value="5000">
+          </div>
+
+                  </div>
+          <div id="cf-statement-fields" style="display:none;">
+          <div class="input-field-block calc-form-group">
+            <div class="input-label-between">
+              <label for="input-net-income" class="input-label-text">Net Income ($)</label>
+              <span id="live-net-income" class="input-live-val">$60,000</span>
+            </div>
+            <input type="number" id="input-net-income" class="input-text-box" value="60000" min="-10000000" max="10000000" step="1000">
+          </div>
+          <div class="input-field-block calc-form-group">
+            <div class="input-label-between">
+              <label for="input-da" class="input-label-text">Depreciation & Amortization ($)</label>
+              <span id="live-da" class="input-live-val">$8,000</span>
+            </div>
+            <input type="number" id="input-da" class="input-text-box" value="8000" min="0" max="10000000" step="500">
+          </div>
+          <div class="input-field-block calc-form-group">
+            <div class="input-label-between">
+              <label for="input-wc-change" class="input-label-text">Increase in Working Capital ($)</label>
+              <span id="live-wc-change" class="input-live-val">$5,000</span>
+            </div>
+            <input type="number" id="input-wc-change" class="input-text-box" value="5000" min="-10000000" max="10000000" step="500">
+          </div>
+          <div class="input-field-block calc-form-group">
+            <div class="input-label-between">
+              <label for="input-capex" class="input-label-text">Capital Expenditure ($)</label>
+              <span id="live-capex" class="input-live-val">$15,000</span>
+            </div>
+            <input type="number" id="input-capex" class="input-text-box" value="15000" min="0" max="10000000" step="500">
+          </div>
+          <div class="input-field-block calc-form-group">
+            <div class="input-label-between">
+              <label for="input-financing" class="input-label-text">Net Financing Cash Flow ($)</label>
+              <span id="live-financing" class="input-live-val">-$10,000</span>
+            </div>
+            <input type="number" id="input-financing" class="input-text-box" value="-10000" min="-10000000" max="10000000" step="500">
+          </div>
+            <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.25rem;">Financing: new borrowing or equity raised minus loan repayments and dividends (enter a negative number for a net outflow).</p>
           </div>
 
         {# 20. GST #}
@@ -842,7 +914,7 @@
 
       {# Result Card with Dynamic Color Themes #}
       <div class="{% if page.calculator_type == 'interest' %}card-result-amber{% elif page.calculator_type == 'investment' %}card-result-cyan{% elif page.calculator_type == 'cagr' %}card-result-violet{% elif page.calculator_type in 'credit_card calorie body_fat' %}card-result-rose{% elif page.calculator_type in 'sip fd' %}card-result-emerald{% else %}card-result-indigo{% endif %}">
-        <div class="result-card-label">
+        <div class="result-card-label" id="lbl-primary">
           {% if page.calculator_type == 'loan' %}Monthly Payment
           {% elif page.calculator_type == 'mortgage' %}Monthly Payment
           {% elif page.calculator_type == 'interest' %}Future Accumulated Value
@@ -877,7 +949,7 @@
 
         <div class="result-card-subgrid">
           <div>
-            <div class="result-sub-label">
+            <div class="result-sub-label" id="lbl-stat-2">
               {% if page.calculator_type == 'bmi' %}Healthy Weight Range
               {% elif page.calculator_type == 'calorie' %}Weight Loss Target
               {% elif page.calculator_type == 'body_fat' %}Body Fat Category
@@ -902,7 +974,7 @@
             <div id="res-stat-2" class="result-sub-val">{{ defaults.res_stat_2|default:"&mdash;" }}</div>
           </div>
           <div>
-            <div class="result-sub-label">
+            <div class="result-sub-label" id="lbl-stat-3">
               {% if page.calculator_type == 'bmi' %}BMI Prime (BMI ÷ 25)
               {% elif page.calculator_type == 'calorie' %}Weight Gain Target
               {% elif page.calculator_type == 'body_fat' %}Fat Mass
@@ -997,7 +1069,7 @@
             <div id="chart-container" class="chart-container"></div>
             <div>
               <div class="stat-row-slate">
-                <span class="stat-row-label">
+                <span class="stat-row-label" id="lbl-stat-1">
                   {% if page.calculator_type == 'mortgage' %}Monthly Principal & Interest
                   {% elif page.calculator_type == 'loan' %}Principal Financed
                   {% elif page.calculator_type == 'cagr' %}Initial Investment Capital
@@ -1024,7 +1096,7 @@
                 <span id="res-stat-1" class="stat-row-val">{{ defaults.res_stat_1|default:"&mdash;" }}</span>
               </div>
               <div class="stat-row-slate">
-                <span class="stat-row-label">
+                <span class="stat-row-label" id="lbl-breakdown-interest">
                   {% if page.calculator_type in 'loan mortgage' %}Total Interest Paid
                   {% elif page.calculator_type == 'cagr' %}Total Absolute Profit Gain
                   {% elif page.calculator_type == 'sip' %}Total Invested Capital
@@ -1050,7 +1122,7 @@
                 <span id="res-breakdown-interest" class="stat-row-val" style="color:var(--rose-500);">{{ defaults.res_breakdown_interest|default:"&mdash;" }}</span>
               </div>
               <div class="stat-row-slate">
-                <span class="stat-row-label">
+                <span class="stat-row-label" id="lbl-breakdown-total">
                   {% if page.calculator_type in 'loan mortgage' %}Total Lifetime Payment
                   {% elif page.calculator_type == 'cagr' %}Final Ending Portfolio Value
                   {% elif page.calculator_type == 'sip' %}Total Expected Maturity Value
@@ -1140,7 +1212,7 @@
             {% endif %}
           </p>
           <div class="stat-row-slate">
-            <span class="stat-row-label">
+            <span class="stat-row-label" id="lbl-pct-principal">
               {% if page.calculator_type in 'loan mortgage credit_card' %}Principal Proportion
               {% elif page.calculator_type == 'cagr' %}Initial Capital Ratio
               {% elif page.calculator_type == 'sip' %}Direct Capital Invested
@@ -1165,7 +1237,7 @@
             <span id="res-pct-principal" class="stat-row-val">{{ defaults.res_pct_principal|default:"&mdash;" }}</span>
           </div>
           <div class="stat-row-slate">
-            <span class="stat-row-label">
+            <span class="stat-row-label" id="lbl-pct-interest">
               {% if page.calculator_type in 'loan mortgage credit_card' %}Interest / Finance Cost Ratio
               {% elif page.calculator_type == 'cagr' %}Capital Profit Multiple
               {% elif page.calculator_type == 'sip' %}Compound Wealth Growth
@@ -1195,7 +1267,7 @@
       {# Tab 3: Schedule / Benchmarks #}
       <div id="tab-schedule" class="tab-pane">
         <div class="card-white">
-          <h3 class="card-title-lg">
+          <h3 class="card-title-lg" id="lbl-schedule">
             {% if page.calculator_type in 'interest investment sip fd cagr' %}Annual Wealth Accumulation Schedule
             {% elif page.calculator_type in 'calorie body_fat bmi' %}Clinical Reference Benchmarks
             {% elif page.calculator_type == 'pregnancy' %}Fetal Milestone Timeline
@@ -1213,7 +1285,7 @@
             <table class="table-v1">
               <thead>
                 <tr>
-                  <th>
+                  <th id="th-1">
                     {% if page.calculator_type in 'calorie body_fat bmi' %}Category / Range
                     {% elif page.calculator_type == 'pregnancy' %}Milestone Stage
                     {% elif page.calculator_type == 'salary' %}Pay Frequency
@@ -1225,7 +1297,7 @@
                     {% else %}Period
                     {% endif %}
                   </th>
-                  <th>
+                  <th id="th-2">
                     {% if page.calculator_type == 'calorie' %}Daily Calorie Target
                     {% elif page.calculator_type == 'body_fat' %}Men (% Fat)
                     {% elif page.calculator_type == 'bmi' %}BMI Range
@@ -1241,7 +1313,7 @@
                     {% else %}Principal Paid
                     {% endif %}
                   </th>
-                  <th>
+                  <th id="th-3">
                     {% if page.calculator_type == 'calorie' %}Daily Deficit / Surplus
                     {% elif page.calculator_type == 'body_fat' %}Women (% Fat)
                     {% elif page.calculator_type == 'bmi' %}Weight Status
@@ -1257,7 +1329,7 @@
                     {% else %}Interest Paid
                     {% endif %}
                   </th>
-                  <th>
+                  <th id="th-4">
                     {% if page.calculator_type == 'calorie' %}Physiological Effect
                     {% elif page.calculator_type == 'body_fat' %}Fitness Classification
                     {% elif page.calculator_type == 'bmi' %}Health Risk Assessment

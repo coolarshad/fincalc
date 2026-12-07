@@ -8,7 +8,7 @@ from wagtail.documents import urls as wagtaildocs_urls
 from wagtail.contrib.sitemaps.views import sitemap
 
 from search import views as search_views
-from core.views import robots_txt
+from core.views import legacy_or_page, robots_txt
 
 urlpatterns = [
     path("django-admin/", admin.site.urls),
@@ -31,6 +31,8 @@ if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 urlpatterns = urlpatterns + [
+    # Old flat calculator URLs -> current URL (other top-level pages pass through)
+    path("<slug:slug>/", legacy_or_page),
     # Catch-all for Wagtail page routing
     path("", include(wagtail_urls)),
 ]
