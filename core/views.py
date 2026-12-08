@@ -32,3 +32,11 @@ def legacy_or_page(request, slug):
     if page:
         return HttpResponsePermanentRedirect(page.get_url(request))
     return serve(request, f"{slug}/")
+
+
+def payoff_table_csv(request):
+    """All figures from the credit card payoff tables page, as CSV."""
+    from .payoff_data import tables_csv
+    response = HttpResponse(tables_csv(), content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = 'inline; filename="credit-card-payoff-tables.csv"'
+    return response

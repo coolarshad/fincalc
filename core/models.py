@@ -6,6 +6,10 @@ from wagtail.contrib.settings.models import BaseGenericSetting, register_setting
 from wagtail import blocks
 
 
+PAYOFF_SLUG = 'credit-card-payoff-table'
+PAYOFF_CSV_URL = '/finance/credit-card-payoff-table.csv'
+
+
 class StandardPage(Page):
     """
     Standard informational page (About, Contact, Privacy, Terms, Disclaimer)
@@ -38,10 +42,16 @@ class StandardPage(Page):
             return "core/terms_page.html"
         elif self.slug == 'calculators':
             return "core/calculators_index.html"
+        elif self.slug == PAYOFF_SLUG:
+            return "core/payoff_table.html"
         return "core/standard_page.html"
 
     def get_context(self, request, *args, **kwargs):
         context = super().get_context(request, *args, **kwargs)
+        if self.slug == PAYOFF_SLUG:
+            from .payoff_data import build_tables
+            context['tables'] = build_tables()
+            context['csv_url'] = PAYOFF_CSV_URL
         if self.slug == 'calculators':
             from calculators.models import CalculatorPage
             from categories.models import CategoryIndexPage

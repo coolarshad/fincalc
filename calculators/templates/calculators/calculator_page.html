@@ -37,6 +37,13 @@
 
   {% include "calculators/includes/workspace.html" %}
 
+  {% if page.calculator_type == 'credit_card' %}
+  <p class="card-white" style="padding:1rem 1.25rem; margin-bottom:2rem; font-size:0.95rem;">
+    See how long common balances take to pay off at 18%, 22% and 26% APR, and how much the minimum payment costs:
+    <a href="/finance/credit-card-payoff-table/"><strong>Credit card payoff tables</strong></a>.
+  </p>
+  {% endif %}
+
   {# 100% Server-Rendered Editorial Authority Content for Google Crawlers #}
   <article class="editorial-wrapper" aria-label="Methodology and In-Depth Guide">
     {% for block in page.body %}

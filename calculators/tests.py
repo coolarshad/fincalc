@@ -194,3 +194,71 @@ class SeoContentTests(SimpleTestCase):
             for slug, data in group.items():
                 with self.subTest(slug=slug):
                     self.assertLessEqual(len(data["search_description"]), 160)
+
+
+@unittest.skipUnless(shutil.which("node"), "Node.js is needed to run the calculator engine")
+class PayoffTableTests(TestCase):
+    """The payoff tables page must agree with the credit card calculator."""
+
+    def test_fixed_payment_tables_match_engine(self):
+        from core.payoff_data import build_tables
+
+        cases, expected = [], []
+        for table in build_tables()["fixed"]:
+            for row in table["rows"]:
+                for cell in row["cells"]:
+                    cases.append(("credit_card", {"input-balance": row["balance"], "input-apr": table["apr"], "input-payment": cell["payment"]}))
+                    expected.append(cell)
+        for (calc, inputs), cell, res in zip(cases, expected, run_engine(cases)):
+            with self.subTest(**inputs):
+                if cell["months"] is None:
+                    self.assertEqual(res["text"]["res-primary"], "Payment Too Low")
+                else:
+                    self.assertEqual(res["text"]["res-primary"], f"{cell['months']} Months")
+                    self.assertEqual(res["text"]["res-stat-2"], f"${cell['interest']:,.2f}")
+
+    def test_debt_free_payment_actually_clears_balance(self):
+        from core.payoff_data import FOCUS_APR, build_tables, fixed_payment_payoff
+
+        for row in build_tables()["debt_free"]:
+            for cell in row["cells"]:
+                months, _ = fixed_payment_payoff(row["balance"], FOCUS_APR, cell["payment"] + 0.005)
+                self.assertEqual(months, cell["months"])
+
+
+class PayoffPageTests(CalculatorEngineTests):
+    """Page, CSV and link (reuses the site fixture from CalculatorEngineTests)."""
+
+    def setUp(self):
+        super().setUp()
+        from core.models import PAYOFF_SLUG, StandardPage
+        self.payoff = StandardPage(title="Credit Card Payoff Tables", slug=PAYOFF_SLUG, intro="Intro")
+        self.category.add_child(instance=self.payoff)
+
+    def test_page_renders_tables_and_dataset(self):
+        r = self.client.get(self.payoff.url)
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, '"@type": "Dataset"')
+        self.assertContains(r, "Key findings")
+        self.assertContains(r, "at 22% APR")
+        self.assertContains(r, "Never pays off")
+
+    def test_csv_download(self):
+        r = self.client.get("/finance/credit-card-payoff-table.csv")
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(r["Content-Type"].startswith("text/csv"))
+        lines = r.content.decode().strip().splitlines()
+        self.assertTrue(lines[0].startswith("table,apr_percent"))
+        self.assertEqual(len(lines), 1 + 60 + 10 + 20)
+
+    def test_credit_card_page_links_to_tables(self):
+        self.calc.calculator_type = "credit_card"
+        self.calc.save_revision().publish()
+        self.assertContains(self.client.get(self.calc.url), "/finance/credit-card-payoff-table/")
+
+    # Inherited tests already ran in the parent class.
+    test_calculator_page_renders_200 = test_sitemap_renders_200 = test_robots_txt_renders_200 = None
+    test_embed_is_frameable_noindexed_and_attributed = test_full_page_still_not_frameable = None
+    test_page_offers_embed_code = test_embed_404_for_unknown_or_non_embeddable = None
+    test_legacy_flat_url_redirects = test_other_top_level_pages_still_served = None
+    test_www_and_http_redirect_to_canonical = None

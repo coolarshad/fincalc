@@ -95,6 +95,7 @@ class Command(BaseCommand):
             self._about(dry_run)
             self._contact(dry_run)
             self._index(dry_run)
+            self._payoff_table(dry_run)
             for slug, data in CALCULATORS.items():
                 self._calculator(slug, data, dry_run)
             if dry_run:
@@ -152,6 +153,31 @@ class Command(BaseCommand):
         before = _signature(page)
         page.seo_title = "Contact FinanceToolsLab.com: Feedback & Corrections"
         page.search_description = "Report a calculation error, suggest a calculator or ask a question. Email support@financetoolslab.com or use the form; we aim to reply within 2 business days."
+        self._publish(page, before, dry_run)
+
+    def _payoff_table(self, dry_run):
+        """Original data page: /finance/credit-card-payoff-table/ (figures come from core.payoff_data)."""
+        from core.models import PAYOFF_SLUG
+        hub = CategoryIndexPage.objects.filter(slug="finance").first()
+        page = StandardPage.objects.filter(slug=PAYOFF_SLUG).first()
+        if page and self._skip_draft(page):
+            return
+        fields = dict(
+            title="Credit Card Payoff Tables: Months and Interest by Balance and APR",
+            seo_title="Credit Card Payoff Table: How Long It Takes and What It Costs",
+            search_description="How many months it takes to pay off $1,000 to $15,000 of credit card debt at 18%, 22% and 26% APR, minimum vs fixed payments, and total interest.",
+            intro="How long it takes to pay off a credit card, and how much interest you pay, for common balances, APRs and monthly payments. All figures use the same method as our credit card calculator.",
+        )
+        if not page:
+            if not dry_run and hub:
+                page = StandardPage(slug=PAYOFF_SLUG, **fields)
+                hub.add_child(instance=page)
+                page.save_revision().publish()
+            self.stdout.write(self.style.SUCCESS(f"{PAYOFF_SLUG}: created"))
+            return
+        before = _signature(page)
+        for key, val in fields.items():
+            setattr(page, key, val)
         self._publish(page, before, dry_run)
 
     def _index(self, dry_run):

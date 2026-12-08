@@ -1,0 +1,109 @@
+{% extends "core/base.html" %}
+{% load wagtailcore_tags seo_tags humanize %}
+
+{% block extra_head %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  "name": "Credit card payoff tables: months and interest by balance, APR and payment",
+  "description": "Months to pay off and total interest for credit card balances of $1,000 to $15,000 at 18%, 22% and 26% APR, with fixed payments, minimum-only payments and the payment needed to be debt-free in 1 to 5 years.",
+  "url": "{{ page.get_full_url }}",
+  "creator": {"@type": "Organization", "name": "FinanceToolsLab.com", "url": "{{ page.get_site.root_url }}"},
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "isAccessibleForFree": true,
+  "dateModified": "{{ page.last_published_at|date:'Y-m-d' }}",
+  "distribution": [{"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": "{{ page.get_site.root_url }}{{ csv_url }}"}]
+}
+</script>
+{% endblock %}
+
+{% block content %}
+{% with f=tables.findings %}
+<div class="page-wrapper bg-slate-50">
+  <div class="max-w-7xl payoff-page" style="padding-top:2.5rem; padding-bottom:4.5rem; max-width:64rem;">
+    {% render_breadcrumbs page %}
+    <h1 class="about-hero-title" style="text-align:left; font-size:2.25rem;">{{ page.title }}</h1>
+    <p class="section-desc" style="text-align:left; margin-top:1rem;">{{ page.intro }}</p>
+
+    <section class="card-white" style="margin-top:2rem; padding:1.5rem;">
+      <h2 class="card-title-lg" style="margin-bottom:0.75rem;">Key findings</h2>
+      <ul style="padding-left:1.25rem; line-height:1.8; color:var(--text-secondary);">
+        <li>Paying only the minimum on a <strong>${{ f.balance|intcomma }}</strong> balance at <strong>{{ f.apr }}% APR</strong> takes <strong>{{ f.min_months }} months</strong> (about {% widthratio f.min_months 12 1 %} years) and costs <strong>${{ f.min_interest|floatformat:0|intcomma }}</strong> in interest.</li>
+        <li>Keeping that first minimum payment (${{ f.first_payment|floatformat:2 }}) <strong>fixed</strong> clears the same balance in <strong>{{ f.fixed_months }} months</strong> with <strong>${{ f.fixed_interest|floatformat:0|intcomma }}</strong> of interest, saving about <strong>${{ f.saved|floatformat:0|intcomma }}</strong>.</li>
+        <li>At $100 a month the ${{ f.balance|intcomma }} balance takes {{ f.p100.months }} months and ${{ f.p100.interest|floatformat:0|intcomma }} in interest; at $200 it takes {{ f.p200.months }} months and ${{ f.p200.interest|floatformat:0|intcomma }}; at $500, {{ f.p500.months }} months and ${{ f.p500.interest|floatformat:0|intcomma }}.</li>
+      </ul>
+      <p style="margin-top:1rem; font-size:0.95rem;">
+        Try your own numbers in the <a href="/finance/credit-card-calculator/">credit card interest calculator</a>.
+        <a href="{{ csv_url }}" download>Download all figures (CSV)</a>.
+      </p>
+    </section>
+
+    {% for t in tables.fixed %}
+    <section class="editorial-block" style="margin-top:2.5rem;">
+      <h2>How long to pay off a credit card at {{ t.apr }}% APR</h2>
+      <p>Months to clear the balance and total interest paid, with the same payment every month and no new purchases.</p>
+      <div class="schedule-table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Balance</th>{% for p in tables.payments %}<th>${{ p }}/month</th>{% endfor %}</tr></thead>
+          <tbody>
+            {% for row in t.rows %}
+            <tr><td><strong>${{ row.balance|intcomma }}</strong></td>{% for c in row.cells %}<td>{{ c.label }}</td>{% endfor %}</tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    {% endfor %}
+
+    <section class="editorial-block" style="margin-top:2.5rem;">
+      <h2>Minimum payments vs a fixed payment ({{ tables.focus_apr }}% APR)</h2>
+      <p>The minimum payment here is interest plus {{ tables.min_percent }}% of the balance, at least ${{ tables.min_floor }}. It shrinks as the balance falls, which is why payoff takes so long. The fixed column keeps paying the first month's minimum.</p>
+      <div class="schedule-table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Balance</th><th>First minimum payment</th><th>Minimum only</th><th>Fixed at first minimum</th><th>Interest saved</th></tr></thead>
+          <tbody>
+            {% for m in tables.minimum %}
+            <tr>
+              <td><strong>${{ m.balance|intcomma }}</strong></td>
+              <td>${{ m.first_payment|floatformat:2|intcomma }}</td>
+              <td>{{ m.min_months }} mo, ${{ m.min_interest|floatformat:0|intcomma }} interest</td>
+              <td>{{ m.fixed_months }} mo, ${{ m.fixed_interest|floatformat:0|intcomma }} interest</td>
+              <td><strong>${{ m.saved|floatformat:0|intcomma }}</strong></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="editorial-block" style="margin-top:2.5rem;">
+      <h2>Monthly payment to be debt-free ({{ tables.focus_apr }}% APR)</h2>
+      <p>The fixed monthly payment that clears each balance in 1, 2, 3 or 5 years, and the total interest paid.</p>
+      <div class="schedule-table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Balance</th>{% for n in tables.targets %}<th>In {{ n }} months</th>{% endfor %}</tr></thead>
+          <tbody>
+            {% for row in tables.debt_free %}
+            <tr><td><strong>${{ row.balance|intcomma }}</strong></td>{% for c in row.cells %}<td>${{ c.payment|floatformat:0|intcomma }}/mo<br><span style="font-size:0.85em;">${{ c.interest|floatformat:0|intcomma }} interest</span></td>{% endfor %}</tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="editorial-block" style="margin-top:2.5rem;">
+      <h2>How these figures are calculated</h2>
+      <ul style="padding-left:1.25rem; line-height:1.8;">
+        <li>Each month, interest of APR ÷ 12 is added to the balance, then the payment is subtracted. This is the same method as our <a href="/finance/credit-card-calculator/">credit card calculator</a>, and an automated test checks the two agree.</li>
+        <li>No new purchases, fees, promotional rates or rate changes. Real statements use your average daily balance, so results differ slightly.</li>
+        <li>"Never pays off" means the payment does not cover the monthly interest, or the balance would take more than 30 years to clear.</li>
+        <li>The minimum-payment formula is an illustration of a common structure; your card's formula is printed on your statement and may differ.</li>
+      </ul>
+      <p style="margin-top:1rem;"><strong>Use this data:</strong> you are free to share or republish these tables with a link to this page (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>). <a href="{{ csv_url }}" download>Download the CSV</a>.</p>
+      <p style="margin-top:0.75rem; font-size:0.9rem; color:var(--text-muted);">For general guidance on paying down card debt, see the <a href="https://www.consumerfinance.gov/consumer-tools/credit-cards/" rel="noopener">Consumer Financial Protection Bureau</a>. These tables are educational estimates, not financial advice.</p>
+    </section>
+  </div>
+</div>
+{% endwith %}
+{% endblock %}
