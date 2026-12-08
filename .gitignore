@@ -16,3 +16,9 @@ venv/
 .DS_Store
 .vscode/
 .idea/
+
+# Created on the server by cPanel "Setup Python App"
+/passenger_wsgi.py
+/public/
+/tmp/
+/stderr.log
