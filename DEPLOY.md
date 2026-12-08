@@ -13,12 +13,12 @@ Your content (database, uploads, secret key) lives in `~/fincalc_data`,
    | Python version | 3.13 (any 3.12+) |
    | Application root | `fincalc` |
    | Application URL | `financetoolslab.com` (leave the path empty) |
-   | Application startup file | `passenger_wsgi.py` |
+   | Application startup file | `fincalc_v2/wsgi.py` |
    | Application Entry point | `application` |
 
    Click **Create**. cPanel writes the Passenger block into `public_html/.htaccess`.
    Do not replace that file with anything else.
-   cPanel may also overwrite `passenger_wsgi.py` with its own template; step 5
+   cPanel may also overwrite `fincalc_v2/wsgi.py` with its own template; step 5
    (`setup_site.py`) detects that and restores the correct file.
 3. **Environment variables** (same page), then **Save**:
    - `ADMIN_PASSWORD`: a new password (12+ characters) for the `admin` login.
@@ -35,7 +35,7 @@ Your content (database, uploads, secret key) lives in `~/fincalc_data`,
 > **One-time change (December 2026 restructure):** the app moved from
 > `fincalc/v2/fincalc_v2` to the repo root. After pulling this change, open
 > *Setup Python App*, edit the application, set **Application root** to
-> `fincalc`, save, then run the steps below. Your data in `~/fincalc_data` is
+> `fincalc` and **Application startup file** to `fincalc_v2/wsgi.py`, save, then run the steps below. Your data in `~/fincalc_data` is
 > not affected. cPanel creates a new virtualenv for the new root, so do
 > **Run Pip Install** again.
 

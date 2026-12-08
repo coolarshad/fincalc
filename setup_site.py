@@ -23,7 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
 sys.path.insert(0, HERE)
 
-# Load Django directly (not via passenger_wsgi.py, which cPanel may overwrite)
+# Load Django directly (not via wsgi.py, which cPanel may overwrite)
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "fincalc_v2.settings.production")
 import django  # noqa: E402
 django.setup()
@@ -77,26 +77,29 @@ if admin:
     elif not admin.has_usable_password():
         print("Admin has no password yet: set ADMIN_PASSWORD and run again")
 
-# cPanel's "Create Application" can replace passenger_wsgi.py with a template
+# cPanel's "Create Application" can replace the startup file with a template
 # that loads itself forever. Detect that and put the correct file back.
-PASSENGER = os.path.join(HERE, "passenger_wsgi.py")
-GOOD_PASSENGER = '''"""
-cPanel "Setup Python App" entry point.
-Application startup file: passenger_wsgi.py   Entry point: application
+WSGI = os.path.join(HERE, "fincalc_v2", "wsgi.py")
+GOOD_WSGI = '''"""
+WSGI entry point. Also the cPanel "Setup Python App" startup file:
+  Application startup file: fincalc_v2/wsgi.py   Entry point: application
 """
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+# Passenger loads this file by path, so put the project root on sys.path.
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "fincalc_v2.settings.production")
 
-from fincalc_v2.wsgi import application  # noqa: E402,F401
+from django.core.wsgi import get_wsgi_application  # noqa: E402
+
+application = get_wsgi_application()
 '''
-current = open(PASSENGER).read() if os.path.exists(PASSENGER) else ""
-if "fincalc_v2.wsgi" not in current:
-    with open(PASSENGER, "w") as fh:
-        fh.write(GOOD_PASSENGER)
-    print("Fixed passenger_wsgi.py (cPanel had replaced it)")
+current = open(WSGI).read() if os.path.exists(WSGI) else ""
+if "get_wsgi_application" not in current:
+    with open(WSGI, "w") as fh:
+        fh.write(GOOD_WSGI)
+    print("Fixed fincalc_v2/wsgi.py (cPanel had replaced it)")
 
 print("Live pages:", Page.objects.live().count())
 print("Site address:", site.root_url)
